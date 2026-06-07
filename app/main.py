@@ -10,9 +10,11 @@ from app.handlers import (
     validation_exception_handler,
 )
 import app.logging_config  # noqa: F401
+from app.middleware import request_id_middleware
 from app.routers import test_router, users_router
 
 app = FastAPI(title=settings.app_name)
+app.middleware("http")(request_id_middleware)
 app.add_exception_handler(CustomExceptionA, custom_exception_a_handler)
 app.add_exception_handler(CustomExceptionB, custom_exception_b_handler)
 app.add_exception_handler(Exception, global_exception_handler)

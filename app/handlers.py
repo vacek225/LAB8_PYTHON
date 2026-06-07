@@ -1,4 +1,5 @@
 from fastapi import Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.exceptions import CustomExceptionA, CustomExceptionB
@@ -47,5 +48,30 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
             error_type="InternalServerError",
             message="Internal Server Error",
             details=None,
+        ).model_dump(),
+    )
+
+
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError,
+) -> JSONResponse:
+    await log_error(request, exc, 422)
+    errors = []
+    for error in exc.errors():
+        errors.append(
+            {
+                "field": ".".join(str(loc) for loc in error["loc"]),
+                "message": error["msg"],
+                "type": error["type"],
+            },
+        )
+    return JSONResponse(
+        status_code=422,
+        content=ErrorResponse(
+            status_code=422,
+            error_type="ValidationError",
+            message="Request validation failed",
+            details=errors,
         ).model_dump(),
     )

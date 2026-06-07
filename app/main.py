@@ -2,12 +2,18 @@ from fastapi import FastAPI
 
 from app.config import settings
 from app.exceptions import CustomExceptionA, CustomExceptionB
-from app.handlers import custom_exception_a_handler, custom_exception_b_handler
+from app.handlers import (
+    custom_exception_a_handler,
+    custom_exception_b_handler,
+    global_exception_handler,
+)
+import app.logging_config  # noqa: F401
 from app.routers import test_router, users_router
 
 app = FastAPI(title=settings.app_name)
 app.add_exception_handler(CustomExceptionA, custom_exception_a_handler)
 app.add_exception_handler(CustomExceptionB, custom_exception_b_handler)
+app.add_exception_handler(Exception, global_exception_handler)
 app.include_router(users_router)
 app.include_router(test_router)
 

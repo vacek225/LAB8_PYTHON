@@ -67,6 +67,15 @@ def setup_logging() -> None:
         level="ERROR",
         enqueue=True,
     )
+    logger.add(
+        settings.log_file.replace(".log", ".size.log"),
+        rotation="10 MB",
+        retention="7 days",
+        compression="gz",
+        serialize=True,
+        level="ERROR",
+        enqueue=True,
+    )
 
 
 async def get_request_body(request: Request, max_bytes: int = 2048) -> str:

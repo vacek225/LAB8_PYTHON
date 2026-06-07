@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 
 from app.exceptions import CustomExceptionA, CustomExceptionB
 
@@ -27,3 +27,8 @@ async def boom() -> None:
 @router.post("/echo")
 async def echo(request: Request) -> dict:
     return await request.json()
+
+
+@router.get("/http/{status_code}")
+async def trigger_http_exception(status_code: int) -> None:
+    raise HTTPException(status_code=status_code, detail=f"HTTP error {status_code}")

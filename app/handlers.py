@@ -1,4 +1,4 @@
-from fastapi import Request
+from fastapi import HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -34,6 +34,19 @@ async def custom_exception_b_handler(
             status_code=exc.status_code,
             error_type="CustomBError",
             message=exc.message,
+            details=None,
+        ).model_dump(),
+    )
+
+
+async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+    await log_error(request, exc, exc.status_code)
+    return JSONResponse(
+        status_code=exc.status_code,
+        content=ErrorResponse(
+            status_code=exc.status_code,
+            error_type="HTTPException",
+            message=str(exc.detail),
             details=None,
         ).model_dump(),
     )
